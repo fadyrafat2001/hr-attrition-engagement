@@ -1,25 +1,49 @@
-# HR Attrition and Engagement
+# HR attrition and engagement
+
+> Synthetic case study. The data is fictional and was generated for this project. Analysis in Python (pandas); a Power BI draft is also included but not tested (see "Power BI status").
 
 ## Business question
 Which departments and tenure bands had the highest attrition, and did leavers report lower engagement than people who stayed?
 
-## Data and method
-All data is synthetic. It is not real employee or company data. The file lists the 300 employees on payroll on 2025-01-01, and 54 of them left during 2025. Cleaning steps (written in Power Query M in Queries.pq, not yet run in Power BI Desktop; the .pbix embeds the already-cleaned tables):
-- Fixed 3 rows where hire date and leave date were swapped.
-- Set 6 engagement scores of 99 (a placeholder) to null. With 40 existing nulls, 254 valid scores remain.
-- Used DIVIDE so Data Science, which has no employees, shows a blank attrition rate, not 0%.
+## Key findings
+- **Attrition was 18.0%** (54 of 300 employees on payroll at 1 Jan 2025). 40 of the 54 leavers (74.1%) left voluntarily.
+- **Sales is the hotspot:** 35.0% (21 of 60), and 39% of all leavers. Then Marketing 20.0%, Operations 17.1%, Engineering 12.5%, Finance 6.7% and HR 5.0%. Data Science has no employees.
+- **New joiners leave most:** 35.0% under 1 year of tenure, 17.5% for 1 to 3 years, 10.0% for 3 years or more.
+- **By location:** Cairo 20.8%, Dubai 18.0%, Alexandria 15.9%, Riyadh 13.2%.
+- **Leavers reported lower engagement:** 2.67 against 3.94 for stayers (a gap of 1.26). Sales also has the lowest average engagement (3.49).
 
-## Findings
-Attrition was 18.0% overall (54 of 300), and 40 leavers (74.1%) left voluntarily. By department: Sales 35.0%, Marketing 20.0%, Operations 17.1%, Engineering 12.5%, Finance 6.7%, HR 5.0%. By tenure: under 1 year 35.0%, 1-3 years 17.5%, 3 years or more 10.0%. Average engagement was 2.67 for leavers and 3.94 for stayers, a gap of 1.26.
+![attrition by department tenure](attrition_by_department_tenure.png)
+![engagement leavers vs stayers](engagement_leavers_vs_stayers.png)
 
-## Model and measures
-Star schema: FactEmployment linked many-to-one to DimDate (via leave date, with a YearMonth column for chart ordering), DimDepartment and DimLocation. Measures: Opening Headcount, Leavers (counts non-blank leave dates), Attrition Rate, Voluntary Share, Avg Engagement, Avg Engagement Leavers, Avg Engagement Stayers, Engagement Gap. Monthly Attrition Rate divides that month's leavers by the full-year opening headcount of 300, so the twelve monthly rates add up to 18.0%. The engagement measures cover the full year and ignore any month filter. The report has two pages: attrition overview, and engagement signal.
+## Method
+Cleaning rules (same as `Queries.pq`):
+- 3 rows had hire and leave dates swapped. They were swapped back.
+- 6 engagement scores of 99 are a placeholder and were set to missing. With 40 existing blanks, 254 valid scores remain (205 stayers, 49 leavers).
+- Tenure is measured at 1 Jan 2025. Attrition % = leavers / employees at the start of the year.
+
+## Validation
+`analysis.py` asserts 300 unique employees, 3 swapped rows fixed, 54 leavers, 40 voluntary, 254 valid scores and the two engagement averages. The checks pass. `Expected_Results.json` holds the same reference figures.
+
+## What I would check next
+1. Sales: onboarding and first-year support, since the highest department and the shortest tenure band overlap.
+2. Compare engagement before people leave, if survey timing allows.
+3. Check why Cairo is above the other locations.
 
 ## Limits
-Small synthetic sample, for illustration only. Low engagement here is an association, not a proven cause of leaving. Small departments give unstable rates.
+Small synthetic sample. Low engagement is an association, not a proven cause of leaving. Small departments give unstable rates (HR is 1 of 20). Engagement is missing for 5 leavers.
 
-## Status
-Results were recomputed in Python (pandas) and the DAX was checked with a third-party DAX engine. The generated .pbix file has not yet been opened in Power BI Desktop and still needs to be tested there.
+## Files
+`Synthetic_Inputs.xlsx`, `analysis.py`, `Expected_Results.json`, `Queries.pq`, `Measures.dax`, `.pbix` draft.
 
-## Provenance
-Design (schema, measures, report pages, data rules) was drafted with Claude, then implemented by a separate tool chain. Data generation, the .pbix build and all number checks were done outside Claude. Nothing here is verified by Claude or by Power BI Desktop. Prepared with assistant support, not prior independent work or a real company engagement.
+## Run it
+```
+pip install -r requirements.txt
+python analysis.py
+```
+Reads `Synthetic_Inputs.xlsx`, runs the checks, prints the tables, and writes the CSV summaries and the charts in `images/`.
+
+## Power BI status
+A generated `.pbix` draft is included. It has not been opened or tested in Power BI Desktop, and the M and DAX in `Queries.pq` and `Measures.dax` have not been run there. Relationships, refresh, visuals and slicers still need native testing. Every number in this README comes from `analysis.py` (pandas), not from Power BI.
+
+---
+Synthetic data, prepared with assistant support. Not prior independent work and not a real company engagement. No employer or customer data is included.
