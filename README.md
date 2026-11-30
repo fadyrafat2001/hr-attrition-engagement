@@ -12,8 +12,8 @@ Which departments and tenure bands had the highest attrition, and did leavers re
 - **By location:** Cairo 20.8%, Dubai 18.0%, Alexandria 15.9%, Riyadh 13.2%.
 - **Leavers reported lower engagement:** 2.67 against 3.94 for stayers (a gap of 1.26). Sales also has the lowest average engagement (3.49).
 
-![attrition by department tenure](attrition_by_department_tenure.png)
-![engagement leavers vs stayers](engagement_leavers_vs_stayers.png)
+![attrition by department tenure](images/attrition_by_department_tenure.svg)
+![engagement leavers vs stayers](images/engagement_leavers_vs_stayers.svg)
 
 ## Method
 Cleaning rules (same as `Queries.pq`):
